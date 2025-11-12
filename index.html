@@ -1,11 +1,347 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WMS</title>
+    <title>Blueprint Técnico del Sistema WMS</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+        }
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            background-color: #f5f7fb;
+            color: #1f2a44;
+        }
+        header {
+            background: linear-gradient(135deg, #0f3d91, #1f8ec7);
+            color: #fff;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+        }
+        main {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+        h1 {
+            margin-bottom: 0.5rem;
+        }
+        h2 {
+            margin-top: 2.5rem;
+            color: #0f3d91;
+        }
+        h3 {
+            margin-top: 1.4rem;
+            color: #145a9e;
+        }
+        section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 1.75rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 24px rgba(31, 65, 114, 0.08);
+        }
+        ul {
+            padding-left: 1.5rem;
+        }
+        li {
+            margin-bottom: 0.55rem;
+        }
+        .grid {
+            display: grid;
+            gap: 1.25rem;
+        }
+        @media (min-width: 900px) {
+            .grid-2 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .grid-3 {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        .chip {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            background: rgba(15, 61, 145, 0.1);
+            color: #0f3d91;
+            font-size: 0.85rem;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            border: 1px solid #dbe2ef;
+            padding: 0.75rem;
+            text-align: left;
+        }
+        th {
+            background-color: #f0f4fb;
+        }
+        .note {
+            background: #e7f4ff;
+            border-left: 4px solid #1f8ec7;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+        }
+    </style>
 </head>
 <body>
-    
+    <header>
+        <h1>Blueprint Técnico del Sistema WMS</h1>
+        <p>Arquitectura integral Web + Móvil con soporte offline, escaneo avanzado y trazabilidad de punta a punta.</p>
+        <div>
+            <span class="chip">NestJS</span>
+            <span class="chip">PostgreSQL</span>
+            <span class="chip">Prisma</span>
+            <span class="chip">Next.js</span>
+            <span class="chip">React Native (Expo)</span>
+            <span class="chip">Offline-first</span>
+        </div>
+    </header>
+    <main>
+        <section>
+            <h2>1. Arquitectura Técnica</h2>
+            <div class="grid grid-2">
+                <div>
+                    <h3>Backend &mdash; NestJS + Prisma</h3>
+                    <ul>
+                        <li>REST OpenAPI-first con controllers NestJS, documentación generada automáticamente y clients tipados.</li>
+                        <li>PostgreSQL como fuente de verdad; Prisma ORM para acceso a datos, migraciones y validaciones.</li>
+                        <li>Autenticación JWT con expiración configurable; refresh tokens opcionales vía cookies HTTP-only.</li>
+                        <li>Autorización RBAC (roles: <strong>admin</strong>, <strong>supervisor</strong>, <strong>operario</strong>) mediante guards y decorators.</li>
+                        <li>Eventos de dominio persistidos en tabla <code>outbox_events</code> (pattern Outbox) con workers para sincronizar ERP/transportistas.</li>
+                        <li>Versionado por registro (<code>updated_at</code>, <code>version</code>) para reconciliación con clientes offline.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Integraciones &amp; Servicios</h3>
+                    <ul>
+                        <li>Conectores ERP para PO/ASN, órdenes de venta, maestros de SKU, proveedores y clientes.</li>
+                        <li>Endpoints para etiquetas PDF y plantillas ZPL (recepción, ubicaciones, packing, shipping manifest).</li>
+                        <li>Cola de mensajería (ej. BullMQ/Redis) para procesar sincronizaciones offline, generación de documentos y notificaciones.</li>
+                        <li>Servicios de archivos para fotos de incidencias y evidencia (almacenamiento S3-compatible con URLs firmadas).</li>
+                        <li>Audit trail centralizado: cada mutación registra usuario, timestamp, dispositivo y geolocalización opcional.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="note">
+                <strong>Seguridad:</strong> cifrado TLS extremo a extremo, políticas de password, rotación de claves JWT, scopes por API key para integraciones.
+            </div>
+        </section>
+
+        <section>
+            <h2>2. Plataforma Web (Administración)</h2>
+            <p>Desarrollada con Next.js + React + Tailwind, autenticación integrada con backend y permisos RBAC.</p>
+            <div class="grid grid-2">
+                <div>
+                    <h3>Capacidades Transversales</h3>
+                    <ul>
+                        <li>Dashboard operativo (recepciones pendientes, olas activas, incidencias críticas, SLA de picking).</li>
+                        <li>Configuración de ubicaciones: zonas, estanterías, niveles, capacidades, restricciones (temperatura, peligroso, piso).</li>
+                        <li>Reglas de put-away por SKU/tipo, rotación ABC, volumen/peso y restricciones de compatibilidad.</li>
+                        <li>Definición de mínimos/máximos por ubicación de picking para disparar reabastecimientos automáticos.</li>
+                        <li>Mantenimiento de catálogos: SKU, lotes/series, proveedores, clientes, transportistas, perfiles de empaque.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Gestión Operativa</h3>
+                    <ul>
+                        <li>Avisos de recepción (ASN/PO), creación manual y asignación de tareas de muelle.</li>
+                        <li>Planificación de olas de picking: por prioridad, zona, cliente o tipo de pedido; visualización en tablero Kanban.</li>
+                        <li>Generación de packing list, etiquetas, manifiestos de carga y control de cargas por transportista.</li>
+                        <li>Programación de conteos cíclicos (ABC), conteos ciegos y aprobación de ajustes con motivos.</li>
+                        <li>Panel de devoluciones (RMA) para clasificar destino (stock, cuarentena, scrap, reparación) y comunicar al ERP.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>3. Aplicación Móvil (Operario)</h2>
+            <p>React Native (Expo) con almacenamiento offline (SQLite/WatermelonDB) y sincronización basada en colas.</p>
+            <div class="grid grid-2">
+                <div>
+                    <h3>Framework Offline-first</h3>
+                    <ul>
+                        <li>Cola de comandos local (recepciones, movimientos, picks, conteos, incidencias) con replay y retries.</li>
+                        <li>Resolución de conflictos last-write-wins, reglas específicas por entidad (e.g., bloqueos si inventario comprometido).</li>
+                        <li>Sincronización incremental por registros versionados y sello de dispositivo.</li>
+                        <li>Soporte a escáner integrado/cámara para códigos Code128, EAN-13, GS1-128 y QR.</li>
+                        <li>Captura y subida asincrónica de fotos para incidencias, devoluciones y control de calidad.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Flujo Operativo "Scan-to-confirm"</h3>
+                    <ul>
+                        <li>Autenticación offline con tokens válidos; refresco automático al recuperar conectividad.</li>
+                        <li>Checklist contextual por tarea con validaciones in-app (cantidades, lotes, expiraciones, ubicaciones).</li>
+                        <li>Registro de métricas de productividad (tiempos de inicio/fin, distancia estimada, incidencias reportadas).</li>
+                        <li>Modo supervisor móvil para reasignar tareas in situ y consultar inventario en tiempo real.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>4. Procesos Operativos</h2>
+            <div class="grid grid-2">
+                <div>
+                    <h3>Recepción (Inbound)</h3>
+                    <ul>
+                        <li>Web: monitoreo de ASN/PO, asignación a operarios, generación de etiquetas de recepción, registro de incidencias mayores.</li>
+                        <li>Móvil: escaneo de productos, verificación de cantidades vs. esperado, captura de daños/fotos, clasificación de cross-docking.</li>
+                        <li>Inventario: transición de estado "en recepción" a "disponible" o "cuarentena" según reglas de calidad.</li>
+                    </ul>
+                    <h3>Put-away</h3>
+                    <ul>
+                        <li>Web: definición de rutas y restricciones; simulación de ocupación y sugerencias inteligentes.</li>
+                        <li>Móvil: escaneo de ubicación + SKU, confirmación de movimientos con sello de tiempo y usuario.</li>
+                        <li>Conflictos: reasignación automática si capacidad excedida o ubicación no válida.</li>
+                    </ul>
+                    <h3>Reabastecimiento</h3>
+                    <ul>
+                        <li>Disparadores min/max, velocidad de consumo y eventos de faltante reportados desde picking.</li>
+                        <li>Móvil: tareas similares a put-away con confirmación de origen/destino mediante escaneo.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Picking</h3>
+                    <ul>
+                        <li>Modalidades: por orden, por lote/cluster, por zona; secuenciación optimizada por rutas definidas.</li>
+                        <li>Móvil: validación de ubicación y SKU por escaneo, registro de lotes/series enviados, alertas de sustitución.</li>
+                        <li>Incidencias: faltantes disparan reabastecimientos o ajustes, sobrantes generan tareas de devolución a ubicación.</li>
+                    </ul>
+                    <h3>Packing &amp; Shipping</h3>
+                    <ul>
+                        <li>Web: control de estaciones, consolidación, impresión de etiquetas y generación de manifiestos.</li>
+                        <li>Móvil/estación: verificación ítem-a-caja por escaneo, impresión on-demand (ZPL), registro de tracking y transportista.</li>
+                        <li>Despacho: confirmación por escaneo al cargar en camión, sincronización con ERP para facturación.</li>
+                    </ul>
+                    <h3>Inventario &amp; Devoluciones</h3>
+                    <ul>
+                        <li>Conteos cíclicos ABC y conteos ciegos; gestión de discrepancias y ajustes con motivos obligatorios.</li>
+                        <li>Consultas rápidas en piso: escaneo de SKU/ubicación para ver stock, lotes y historial.</li>
+                        <li>RMA: clasificación de estado (stock, cuarentena, scrap, reparación) y flujo automático de ubicación.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>5. Offline &amp; Sincronización</h2>
+            <ul>
+                <li>CRDT simplificado por entidad: inventarios usan estrategia last-write-wins con control de versiones; tareas usan locks optimistas.</li>
+                <li>Sincronización diferencial por "watermarks" de cambios (por rol y zona) para minimizar payload.</li>
+                <li>Alertas al usuario en caso de conflicto con instrucciones para resolución manual o automática.</li>
+                <li>Logs de sincronización accesibles desde Web para monitorear estado de cada dispositivo.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>6. Etiquetas y Documentos</h2>
+            <ul>
+                <li>Motor de plantillas server-side para PDF (PDFKit) y ZPL; parámetros: SKU, lote, ubicación, pedido, transportista.</li>
+                <li>End points dedicados: <code>/labels/receiving</code>, <code>/labels/location</code>, <code>/labels/packing</code>, <code>/labels/shipping</code>.</li>
+                <li>Integración con impresoras térmicas mediante colas de impresión y webhooks de estado.</li>
+                <li>Generación automática de packing list y manifiesto consolidado por transporte o ruta.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>7. Reglas Clave de Negocio</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Área</th>
+                        <th>Regla</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Put-away</td>
+                        <td>Sugerencia basada en tipo de producto, volumen/peso, rotación (ABC) y restricciones (piso, temperatura, peligrosidad).</td>
+                    </tr>
+                    <tr>
+                        <td>Reabastecimiento</td>
+                        <td>Generación automática de tareas cuando el stock en picking cae por debajo de mínimo; cancelación cuando supera máximo.</td>
+                    </tr>
+                    <tr>
+                        <td>Picking</td>
+                        <td>Secuenciación optimizada; validación obligatoria de lote/serie cuando aplique; bloqueo de cierre si faltan confirmaciones.</td>
+                    </tr>
+                    <tr>
+                        <td>Packing</td>
+                        <td>Verificación por escaneo ítem-a-caja; impresión de etiqueta con contenido y tracking; registro de peso/volumen.</td>
+                    </tr>
+                    <tr>
+                        <td>Inventario</td>
+                        <td>Conteos ciegos según rotación; discrepancias > X% requieren aprobación supervisor; ajustes con motivo obligatorio.</td>
+                    </tr>
+                    <tr>
+                        <td>Devoluciones</td>
+                        <td>Clasificación de estado y destino (stock, cuarentena, scrap); trazabilidad al pedido y lote original.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>8. Modelo de Dominio (Entidades mínimas)</h2>
+            <div class="grid grid-3">
+                <div>
+                    <h3>Core</h3>
+                    <ul>
+                        <li>Usuario, Rol, Permiso</li>
+                        <li>SKU / Producto</li>
+                        <li>Lote, Serie</li>
+                        <li>Proveedor, Cliente</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Operaciones</h3>
+                    <ul>
+                        <li>Recepción + líneas</li>
+                        <li>PutAwayTask</li>
+                        <li>ReplenishmentTask</li>
+                        <li>SalesOrder + líneas</li>
+                        <li>PickingWave, PickTask</li>
+                        <li>PackingUnit + contenido</li>
+                        <li>Shipment (transportista, tracking)</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Inventario &amp; Control</h3>
+                    <ul>
+                        <li>Ubicación (zona, estantería, nivel, capacidad, restricciones)</li>
+                        <li>Inventario (SKU-ubicación-lote/serie)</li>
+                        <li>Conteo + líneas</li>
+                        <li>Ajuste</li>
+                        <li>RMA/Return + líneas</li>
+                        <li>Incidencia (daño, faltante, exceso) con fotos</li>
+                        <li>Etiqueta / Template</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>9. Observabilidad &amp; KPIs</h2>
+            <ul>
+                <li>Centralización de logs (ELK/Datadog) con trazas por request y correlación dispositivo-servidor.</li>
+                <li>Métricas clave: tiempo medio de recepción, exactitud de picking, productividad por operario, inventario disponible vs. comprometido.</li>
+                <li>Alertas en tiempo real (web push/email/SMS) para incidencias críticas, bloqueos de ubicación, retrasos de olas.</li>
+            </ul>
+        </section>
+    </main>
 </body>
 </html>
